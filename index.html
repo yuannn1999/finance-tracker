@@ -537,12 +537,23 @@ tr.editing td{background:var(--bg2) !important;}
   </div>
 </div>
 
+<div id="sb-overlay" onclick="closeSB()" style="
+  display:none;position:fixed;inset:0;z-index:49;
+  background:rgba(61,53,48,.3);backdrop-filter:blur(1px);
+"></div>
 <div id="app">
 
 <!-- SIDEBAR -->
 <nav id="sb">
   <div class="sb-hd">
-    <div class="app-ttl" onclick="goHome()" id="ttl-txt">💰 我的帳本</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div class="app-ttl" onclick="goHome()" id="ttl-txt">💰 我的帳本</div>
+      <button id="sb-close" onclick="closeSB()" style="
+        display:none;background:none;border:none;cursor:pointer;
+        font-size:18px;color:var(--ink3);padding:2px 4px;line-height:1;
+        transition:color .2s;
+      " title="關閉">✕</button>
+    </div>
     <button class="ttl-edit" onclick="openTtlM()">✏️ 修改標題</button>
   </div>
   <div class="sb-sec">目錄</div>
@@ -558,7 +569,7 @@ tr.editing td{background:var(--bg2) !important;}
 <div id="main">
   <div id="topbar">
     <div class="tb-l">
-      <button id="sb-tog" onclick="document.getElementById('sb').classList.toggle('open')">☰</button>
+      <button id="sb-tog" onclick="toggleSB()">☰</button>
       <button class="back-btn bk-hide" id="bk-btn" onclick="goBack()">← 返回</button>
       <div class="bc" id="bc"></div>
     </div>
@@ -881,12 +892,15 @@ function updTB(){
 }
 function sSBA(id){const el=$(id);if(el)el.classList.add('active');}
 
-function goHome(){stack.length=0;curY=null;curM=null;updTB();sSBA('sb-home');renSB();renHome();showV('home-v');}
+function goHome(){
+  if(window.innerWidth<=760)closeSB();stack.length=0;curY=null;curM=null;updTB();sSBA('sb-home');renSB();renHome();showV('home-v');}
 function goYear(y,push=true){
+  if(window.innerWidth<=760)closeSB();
   if(push&&(curY!==null||curM!==null))stack.push(curM!==null?{t:'month',y:curY,m:curM}:{t:curY===null?'home':'year',y:curY});
   curY=Number(y);curM=null;updTB();renSB();renYear();showV('year-v');
 }
 function goMonth(y,m,push=true){
+  if(window.innerWidth<=760)closeSB();
   if(push)stack.push(curM!==null?{t:'month',y:curY,m:curM}:{t:'year',y:curY||y});
   curY=Number(y);curM=Number(m);curTab='all';if($('fd'))$('fd').value='';
   updTB();renSB();renMonth();showV('month-v');
@@ -894,6 +908,29 @@ function goMonth(y,m,push=true){
 function goNB(push=true){
   if(push)stack.push({t:curY===null?'home':curM!==null?'month':'year',y:curY,m:curM});
   curY=null;curM=null;updTB();sSBA('sb-nb');renSB();renNB();showV('nb-v');
+}
+function toggleSB(){
+  const sb=document.getElementById('sb');
+  const ov=document.getElementById('sb-overlay');
+  const cl=document.getElementById('sb-close');
+  const isOpen=sb.classList.contains('open');
+  if(isOpen){
+    sb.classList.remove('open');
+    if(ov)ov.style.display='none';
+    if(cl)cl.style.display='none';
+  } else {
+    sb.classList.add('open');
+    if(ov)ov.style.display='block';
+    if(cl)cl.style.display='block';
+  }
+}
+function closeSB(){
+  const sb=document.getElementById('sb');
+  const ov=document.getElementById('sb-overlay');
+  const cl=document.getElementById('sb-close');
+  sb.classList.remove('open');
+  if(ov)ov.style.display='none';
+  if(cl)cl.style.display='none';
 }
 function goBack(){const p=stack.pop();if(!p||p.t==='home')goHome();else if(p.t==='year')goYear(p.y,false);else if(p.t==='month')goMonth(p.y,p.m,false);else if(p.t==='nb')goNB(false);else if(p.t==='debt')goDebt(false);else goHome();}
 
